@@ -1,0 +1,31 @@
+{
+  "product": {
+    "sku": "100012043978",
+    "deeplink": "openapp.jdmobile://product?skuId={sku}",
+    "bundle": "com.360buy.jdmobile"
+  },
+  "timing": {
+    "openAt": "2026-01-15T10:00:00+08:00",
+    "preOpenMs": 0,
+    "calibrateSamples": 20
+  },
+  "flow": {
+    "maxRetry": 3,
+    "submitStopBeforePay": true,
+    "buyButtonColor": "#FF2741",
+    "buyButtonRegion": [0, 1800, 1080, 300]
+  },
+  "notify": {
+    "barkKey": "YOUR_BARK_KEY",
+    "barkApi": "https://api.day.app"
+  },
+  "humanize": {
+    "jitterSigma": 3.0,
+    "interDelay": [80, 250]
+  },
+  "templates": {
+    "buyBtn": "config/templates/buy_btn.png",
+    "submit": "config/templates/submit_order.png",
+    "captcha": "config/templates/captcha_popup.png"
+  }
+}

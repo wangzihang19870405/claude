@@ -1,0 +1,30 @@
+import { chromium } from 'playwright-core'
+
+const url = process.argv[2] ?? 'http://localhost:5174'
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+const page = await ctx.newPage()
+page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('[console]', m.text()))
+page.on('pageerror', (e) => console.log('[pageerror]', e.message))
+
+await page.goto(url)
+await page.evaluate(() => localStorage.clear())
+await page.reload()
+// onboarding quick path
+await page.getByText('简体中文').first().click()
+await page.getByText('人民币').first().click()
+await page.getByRole('button', { name: '下一步' }).click()
+await page.getByRole('button', { name: '以后再说' }).click()
+await page.getByRole('button', { name: '记第一笔' }).click()
+await page.locator('.entry-sheet').waitFor()
+await page.locator('.amount-box input').fill('咖啡 32')
+const hint = await page.locator('.nl-parsed').innerText().catch(() => '(no hint)')
+console.log('hint =', hint)
+await page.locator('.cat-chip').first().click()
+await page.waitForTimeout(600)
+const db = await page.evaluate(() => localStorage.getItem('daybook.db.v1'))
+console.log('db entries =', db ? JSON.parse(db).entries.map((e) => [e.amount, e.note, e.occurredAt, e.deleted]) : 'null')
+const total = await page.locator('.today-total .amount').innerText().catch(() => '(none)')
+console.log('today total =', total)
+await page.screenshot({ path: '/tmp/daybook-dbg.png' })
+await browser.close()
